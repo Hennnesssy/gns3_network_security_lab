@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policy target="CONTINUE">
+  <service name="ssh"/>
+  <rule family="ipv4">
+    <source address="10.0.2.2/32"/>
+    <destination address="10.0.5.2/32"/>
+    <port port="22" protocol="tcp"/>
+    <accept/>
+  </rule>
+  <ingress-zone name="dmz"/>
+  <egress-zone name="management"/>
+</policy>

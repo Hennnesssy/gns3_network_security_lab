@@ -1,0 +1,230 @@
+# firewalld runtime state on router2 (firewall-cmd --list-all for active zones, --list-all-policies, ipsets)
+# Built-in allow-host-ipv6 policy omitted.
+
+### default zone
+public
+
+### active zones
+dmz
+  interfaces: bond0.2
+management
+  interfaces: ens7
+routers
+  interfaces: bond0.10
+servers
+  interfaces: bond1.4
+trusted
+  interfaces: bond1 bond0 ens5 ens6 ens3 ens4
+users
+  interfaces: bond1.3
+
+### zone dmz
+dmz (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: bond0.2
+  sources: 
+  services: ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### zone management
+management (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens7
+  sources: 
+  services: ssh
+  ports: 
+  protocols: 
+  forward: no
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### zone routers
+routers (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: bond0.10
+  sources: 
+  services: 
+  ports: 
+  protocols: 
+  forward: no
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### zone servers
+servers (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: bond1.4
+  sources: 
+  services: 
+  ports: 
+  protocols: 
+  forward: no
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### zone trusted
+trusted (active)
+  target: ACCEPT
+  icmp-block-inversion: no
+  interfaces: bond0 bond1 ens3 ens4 ens5 ens6
+  sources: 
+  services: 
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### zone users
+users (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: bond1.3
+  sources: 
+  services: 
+  ports: 
+  protocols: 
+  forward: no
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### policies
+jh_srv1_ssh (active)
+  priority: -1
+  target: CONTINUE
+  ingress-zones: dmz
+  egress-zones: management
+  services: ssh
+  ports: 
+  protocols: 
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+	rule family="ipv4" source address="10.0.2.2/32" destination address="10.0.5.2/32" port port="22" protocol="tcp" accept
+
+log_srv1_wazh (active)
+  priority: -1
+  target: CONTINUE
+  ingress-zones: routers dmz users
+  egress-zones: management
+  services: 
+  ports: 
+  protocols: 
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+	rule family="ipv4" source ipset="wazuh_sources" destination address="10.0.5.2/32" service name="wazuh-custom" accept
+
+servers_intrnet (active)
+  priority: -1
+  target: CONTINUE
+  ingress-zones: servers
+  egress-zones: routers
+  services: dns http https
+  ports: 
+  protocols: 
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+	rule protocol value="icmp" accept
+
+srv1_routr1_ssh (active)
+  priority: -1
+  target: CONTINUE
+  ingress-zones: management
+  egress-zones: routers
+  services: ssh
+  ports: 
+  protocols: 
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+	rule family="ipv4" source address="10.0.5.2/32" destination address="10.0.10.1/32" port port="22" protocol="tcp" accept
+
+srv1_user1_ssh (active)
+  priority: -1
+  target: CONTINUE
+  ingress-zones: management
+  egress-zones: users
+  services: ssh
+  ports: 
+  protocols: 
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+	rule family="ipv4" source address="10.0.5.2/32" destination address="10.0.3.101/32" port port="22" protocol="tcp" accept
+
+user_srv1_data (active)
+  priority: -1
+  target: CONTINUE
+  ingress-zones: users
+  egress-zones: servers
+  services: 
+  ports: 
+  protocols: 
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+	rule family="ipv4" source address="10.0.3.0/24" destination address="10.0.4.0/24" protocol value="icmp" accept
+
+users_intrnet (active)
+  priority: -1
+  target: CONTINUE
+  ingress-zones: users
+  egress-zones: routers
+  services: dns http https
+  ports: 
+  protocols: 
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+	rule protocol value="icmp" accept
+
+### ipsets
+wazuh_sources
+
+### ipset wazuh_sources
+wazuh_sources
+  type: hash:net
+  options: 
+  entries: 10.0.2.2/32 10.0.10.1/32 10.0.3.0/24

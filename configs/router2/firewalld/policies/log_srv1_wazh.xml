@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policy target="CONTINUE">
+  <rule family="ipv4">
+    <source ipset="wazuh_sources"/>
+    <destination address="10.0.5.2/32"/>
+    <service name="wazuh-custom"/>
+    <accept/>
+  </rule>
+  <ingress-zone name="routers"/>
+  <ingress-zone name="dmz"/>
+  <ingress-zone name="users"/>
+  <egress-zone name="management"/>
+</policy>

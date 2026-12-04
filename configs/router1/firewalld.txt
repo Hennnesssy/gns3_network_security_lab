@@ -1,0 +1,112 @@
+# firewalld runtime state on router1 (firewall-cmd --list-all for active zones, --list-all-policies, ipsets)
+# Built-in allow-host-ipv6 policy omitted.
+
+### default zone
+public
+
+### active zones
+dmz
+  interfaces: bond0.2
+external
+  interfaces: ens6 ens5
+routers
+  interfaces: bond0.10
+trusted
+  interfaces: ens3 bond0 ens4
+
+### zone dmz
+dmz (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: bond0.2
+  sources: 
+  services: ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: yes
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### zone external
+external (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens5 ens6
+  sources: 
+  services: 
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: yes
+  forward-ports: 
+	port=17777:proto=tcp:toport=22:toaddr=10.0.2.2
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### zone routers
+routers (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: bond0.10
+  sources: 
+  services: ssh
+  ports: 
+  protocols: 
+  forward: no
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### zone trusted
+trusted (active)
+  target: ACCEPT
+  icmp-block-inversion: no
+  interfaces: bond0 ens3 ens4
+  sources: 
+  services: 
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### policies
+intrnal_intrnet (active)
+  priority: -1
+  target: ACCEPT
+  ingress-zones: dmz routers
+  egress-zones: external
+  services: 
+  ports: 
+  protocols: 
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+
+intrnet_dmz_ssh (active)
+  priority: -1
+  target: ACCEPT
+  ingress-zones: external
+  egress-zones: dmz
+  services: 
+  ports: 
+  protocols: 
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### ipsets
+

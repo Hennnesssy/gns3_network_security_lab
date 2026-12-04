@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ipset type="hash:net">
+  <entry>10.0.2.2/32</entry>
+  <entry>10.0.10.1/32</entry>
+  <entry>10.0.3.0/24</entry>
+</ipset>

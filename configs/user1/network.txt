@@ -1,0 +1,157 @@
+# Collected read-only from the live lab host (nmcli / iproute2 / bonding driver).
+# IPv6 link-local addresses and MAC addresses removed.
+
+### hostnamectl
+ Static hostname: user1
+Operating System: AlmaLinux 9.6 (Sage Margay)
+          Kernel: Linux 5.14.0-570.62.1.el9_6.x86_64
+
+### ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens3             UP             
+ens4             UP             
+ens5             DOWN           
+ens6             DOWN           
+ens7             DOWN           
+bond0            UP             
+bond0.3@bond0    UP             10.0.3.101/24
+
+### ip route
+default via 10.0.3.1 dev bond0.3 proto static metric 400 
+10.0.3.0/24 dev bond0.3 proto kernel scope link src 10.0.3.101 metric 400
+
+### ip rule
+0:	from all lookup local
+32766:	from all lookup main
+32767:	from all lookup default
+
+### ip route table all (non-main/local)
+default via 10.0.3.1 dev bond0.3 proto static metric 400 
+10.0.3.0/24 dev bond0.3 proto kernel scope link src 10.0.3.101 metric 400 
+::1
+
+### nmcli con
+NAME                TYPE      DEVICE  
+vlan3               vlan      bond0.3 
+bond0               bond      bond0   
+bond-slave-ens3     ethernet  ens3    
+bond-slave-ens4     ethernet  ens4    
+lo                  loopback  lo      
+Wired connection 1  ethernet  --      
+Wired connection 2  ethernet  --      
+Wired connection 3  ethernet  --
+
+### nmcli con show vlan3
+connection.id:                          vlan3
+connection.type:                        vlan
+connection.interface-name:              bond0.3
+connection.master:                      --
+connection.slave-type:                  --
+vlan.parent:                            bond0
+vlan.id:                                3
+ipv4.method:                            manual
+ipv4.addresses:                         10.0.3.101/24
+ipv4.gateway:                           10.0.3.1
+ipv4.dns:                               1.1.1.1,8.8.8.8
+ipv4.routes:                            --
+ipv4.routing-rules:                     --
+ipv4.never-default:                     no
+
+### nmcli con show bond0
+connection.id:                          bond0
+connection.type:                        bond
+connection.interface-name:              bond0
+connection.master:                      --
+connection.slave-type:                  --
+bond.options:                           mode=active-backup,downdelay=0,miimon=100,updelay=0
+ipv4.method:                            disabled
+ipv4.addresses:                         --
+ipv4.gateway:                           --
+ipv4.dns:                               --
+ipv4.routes:                            --
+ipv4.routing-rules:                     --
+ipv4.never-default:                     no
+
+### nmcli con show bond-slave-ens3
+connection.id:                          bond-slave-ens3
+connection.type:                        802-3-ethernet
+connection.interface-name:              ens3
+connection.master:                      bond0
+connection.slave-type:                  bond
+
+### nmcli con show bond-slave-ens4
+connection.id:                          bond-slave-ens4
+connection.type:                        802-3-ethernet
+connection.interface-name:              ens4
+connection.master:                      bond0
+connection.slave-type:                  bond
+
+### nmcli con show lo
+connection.id:                          lo
+connection.type:                        loopback
+connection.interface-name:              lo
+connection.master:                      --
+connection.slave-type:                  --
+ipv4.method:                            manual
+ipv4.addresses:                         127.0.0.1/8
+ipv4.gateway:                           --
+ipv4.dns:                               --
+ipv4.routes:                            --
+ipv4.routing-rules:                     --
+ipv4.never-default:                     no
+
+### nmcli con show Wired
+Error: Wired - no such connection profile.
+
+### nmcli con show connection
+Error: connection - no such connection profile.
+
+### nmcli con show 1
+Error: 1 - no such connection profile.
+
+### nmcli con show Wired
+Error: Wired - no such connection profile.
+
+### nmcli con show connection
+Error: connection - no such connection profile.
+
+### nmcli con show 2
+Error: 2 - no such connection profile.
+
+### nmcli con show Wired
+Error: Wired - no such connection profile.
+
+### nmcli con show connection
+Error: connection - no such connection profile.
+
+### nmcli con show 3
+Error: 3 - no such connection profile.
+
+### /proc/net/bonding/bond0
+Ethernet Channel Bonding Driver: v5.14.0-570.62.1.el9_6.x86_64
+
+Bonding Mode: fault-tolerance (active-backup)
+Primary Slave: None
+Currently Active Slave: ens3
+MII Status: up
+MII Polling Interval (ms): 100
+Up Delay (ms): 0
+Down Delay (ms): 0
+Peer Notification Delay (ms): 0
+
+Slave Interface: ens3
+MII Status: up
+Speed: 1000 Mbps
+Duplex: full
+Link Failure Count: 0
+Slave queue ID: 0
+
+Slave Interface: ens4
+MII Status: up
+Speed: 1000 Mbps
+Duplex: full
+Link Failure Count: 0
+Slave queue ID: 0
+
+### sysctl
+net.ipv4.ip_forward = 0

@@ -1,0 +1,83 @@
+# firewalld runtime state on server1 (firewall-cmd --list-all for active zones, --list-all-policies, ipsets)
+# Built-in allow-host-ipv6 policy omitted.
+
+### default zone
+public
+
+### active zones
+management
+  interfaces: ens5
+public
+  interfaces: bond0.4
+trusted
+  interfaces: bond0 ens3 ens4
+
+### zone management
+management (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: ens5
+  sources: 
+  services: ssh
+  ports: 514/udp 1514/tcp 1514/udp 1515/tcp 514/tcp
+  protocols: 
+  forward: no
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### zone public
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: bond0.4
+  sources: 
+  services: cockpit dhcpv6-client ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### zone trusted
+trusted (active)
+  target: ACCEPT
+  icmp-block-inversion: no
+  interfaces: bond0 ens3 ens4
+  sources: 
+  services: 
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules:
+
+### policies
+allow-host-ipv6 (active)
+  priority: -15000
+  target: CONTINUE
+  ingress-zones: ANY
+  egress-zones: HOST
+  services: 
+  ports: 
+  protocols: 
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+	rule family="ipv6" icmp-type name="neighbour-advertisement" accept
+	rule family="ipv6" icmp-type name="neighbour-solicitation" accept
+	rule family="ipv6" icmp-type name="router-advertisement" accept
+	rule family="ipv6" icmp-type name="redirect" accept
+
+### ipsets
+

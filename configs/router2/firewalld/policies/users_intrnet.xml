@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policy target="CONTINUE">
+  <service name="http"/>
+  <service name="dns"/>
+  <service name="https"/>
+  <rule>
+    <protocol value="icmp"/>
+    <accept/>
+  </rule>
+  <ingress-zone name="users"/>
+  <egress-zone name="routers"/>
+</policy>

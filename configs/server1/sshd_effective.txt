@@ -1,0 +1,10 @@
+# `sshd -T` (effective sshd configuration), selected security-relevant options
+port 22
+listenaddress 10.0.5.2:22
+maxauthtries 6
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+kbdinteractiveauthentication no
+x11forwarding yes
+allowtcpforwarding yes

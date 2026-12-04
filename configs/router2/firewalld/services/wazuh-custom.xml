@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <description>Wazuh Agent and Syslog ports</description>
+  <port port="514" protocol="tcp"/>
+  <port port="514" protocol="udp"/>
+  <port port="1514" protocol="udp"/>
+  <port port="1514" protocol="tcp"/>
+  <port port="1515" protocol="tcp"/>
+</service>

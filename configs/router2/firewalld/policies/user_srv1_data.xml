@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policy target="CONTINUE">
+  <rule family="ipv4">
+    <source address="10.0.3.0/24"/>
+    <destination address="10.0.4.0/24"/>
+    <protocol value="icmp"/>
+    <accept/>
+  </rule>
+  <ingress-zone name="users"/>
+  <egress-zone name="servers"/>
+</policy>

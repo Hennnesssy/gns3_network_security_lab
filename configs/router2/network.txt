@@ -1,0 +1,271 @@
+# Collected read-only from the live lab host (nmcli / iproute2 / bonding driver).
+# IPv6 link-local addresses and MAC addresses removed.
+
+### hostnamectl
+ Static hostname: router2
+Operating System: AlmaLinux 9.6 (Sage Margay)
+          Kernel: Linux 5.14.0-570.62.1.el9_6.x86_64
+
+### ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens3             UP             
+ens4             UP             
+ens5             UP             
+ens6             UP             
+ens7             UP             10.0.5.1/30 
+bond1            UP             
+bond1.3@bond1    UP             10.0.3.1/24 
+bond1.4@bond1    UP             10.0.4.1/24 
+bond0            UP             
+bond0.2@bond0    UP             10.0.2.3/29 
+bond0.10@bond0   UP             10.0.10.2/30
+
+### ip route
+default via 10.0.10.1 dev bond0.10 proto static metric 50 
+default via 10.0.5.2 dev ens7 proto static metric 100 
+default via 10.0.3.101 dev bond1.3 proto static metric 400 
+default via 10.0.4.101 dev bond1.4 proto static metric 401 
+default via 10.0.2.2 dev bond0.2 proto static metric 402 
+10.0.2.0/29 dev bond0.2 proto kernel scope link src 10.0.2.3 metric 402 
+10.0.3.0/24 dev bond1.3 proto kernel scope link src 10.0.3.1 metric 400 
+10.0.4.0/24 dev bond1.4 proto kernel scope link src 10.0.4.1 metric 401 
+10.0.5.0/30 dev ens7 proto kernel scope link src 10.0.5.1 metric 100 
+10.0.10.0/30 dev bond0.10 proto kernel scope link src 10.0.10.2 metric 50
+
+### ip rule
+0:	from all lookup local
+32766:	from all lookup main
+32767:	from all lookup default
+
+### ip route table all (non-main/local)
+default via 10.0.10.1 dev bond0.10 proto static metric 50 
+default via 10.0.5.2 dev ens7 proto static metric 100 
+default via 10.0.3.101 dev bond1.3 proto static metric 400 
+default via 10.0.4.101 dev bond1.4 proto static metric 401 
+default via 10.0.2.2 dev bond0.2 proto static metric 402 
+10.0.2.0/29 dev bond0.2 proto kernel scope link src 10.0.2.3 metric 402 
+10.0.3.0/24 dev bond1.3 proto kernel scope link src 10.0.3.1 metric 400 
+10.0.4.0/24 dev bond1.4 proto kernel scope link src 10.0.4.1 metric 401 
+10.0.5.0/30 dev ens7 proto kernel scope link src 10.0.5.1 metric 100 
+10.0.10.0/30 dev bond0.10 proto kernel scope link src 10.0.10.2 metric 50 
+::1
+
+### nmcli con
+NAME             TYPE      DEVICE   
+vlan10           vlan      bond0.10 
+mgmt-link        ethernet  ens7     
+vlan2            vlan      bond0.2  
+vlan3            vlan      bond1.3  
+vlan4            vlan      bond1.4  
+bond0            bond      bond0    
+bond1            bond      bond1    
+bond-slave-ens3  ethernet  ens3     
+bond-slave-ens4  ethernet  ens4     
+bond-slave-ens5  ethernet  ens5     
+bond-slave-ens6  ethernet  ens6     
+lo               loopback  lo
+
+### nmcli con show vlan10
+connection.id:                          vlan10
+connection.type:                        vlan
+connection.interface-name:              bond0.10
+connection.master:                      --
+connection.slave-type:                  --
+vlan.parent:                            bond0
+vlan.id:                                10
+ipv4.method:                            manual
+ipv4.addresses:                         10.0.10.2/30
+ipv4.gateway:                           10.0.10.1
+ipv4.dns:                               1.1.1.1,8.8.8.8
+ipv4.routes:                            --
+ipv4.routing-rules:                     --
+ipv4.never-default:                     no
+
+### nmcli con show mgmt-link
+connection.id:                          mgmt-link
+connection.type:                        802-3-ethernet
+connection.interface-name:              ens7
+connection.master:                      --
+connection.slave-type:                  --
+ipv4.method:                            manual
+ipv4.addresses:                         10.0.5.1/30
+ipv4.gateway:                           10.0.5.2
+ipv4.dns:                               --
+ipv4.routes:                            --
+ipv4.routing-rules:                     --
+ipv4.never-default:                     no
+
+### nmcli con show vlan2
+connection.id:                          vlan2
+connection.type:                        vlan
+connection.interface-name:              bond0.2
+connection.master:                      --
+connection.slave-type:                  --
+vlan.parent:                            bond0
+vlan.id:                                2
+ipv4.method:                            manual
+ipv4.addresses:                         10.0.2.3/29
+ipv4.gateway:                           10.0.2.2
+ipv4.dns:                               --
+ipv4.routes:                            --
+ipv4.routing-rules:                     --
+ipv4.never-default:                     no
+
+### nmcli con show vlan3
+connection.id:                          vlan3
+connection.type:                        vlan
+connection.interface-name:              bond1.3
+connection.master:                      --
+connection.slave-type:                  --
+vlan.parent:                            bond1
+vlan.id:                                3
+ipv4.method:                            manual
+ipv4.addresses:                         10.0.3.1/24
+ipv4.gateway:                           10.0.3.101
+ipv4.dns:                               --
+ipv4.routes:                            --
+ipv4.routing-rules:                     --
+ipv4.never-default:                     no
+
+### nmcli con show vlan4
+connection.id:                          vlan4
+connection.type:                        vlan
+connection.interface-name:              bond1.4
+connection.master:                      --
+connection.slave-type:                  --
+vlan.parent:                            bond1
+vlan.id:                                4
+ipv4.method:                            manual
+ipv4.addresses:                         10.0.4.1/24
+ipv4.gateway:                           10.0.4.101
+ipv4.dns:                               --
+ipv4.routes:                            --
+ipv4.routing-rules:                     --
+ipv4.never-default:                     no
+
+### nmcli con show bond0
+connection.id:                          bond0
+connection.type:                        bond
+connection.interface-name:              bond0
+connection.master:                      --
+connection.slave-type:                  --
+bond.options:                           mode=active-backup,downdelay=0,miimon=100,updelay=0
+ipv4.method:                            disabled
+ipv4.addresses:                         --
+ipv4.gateway:                           --
+ipv4.dns:                               --
+ipv4.routes:                            --
+ipv4.routing-rules:                     --
+ipv4.never-default:                     no
+
+### nmcli con show bond1
+connection.id:                          bond1
+connection.type:                        bond
+connection.interface-name:              bond1
+connection.master:                      --
+connection.slave-type:                  --
+bond.options:                           mode=active-backup,downdelay=0,miimon=100,updelay=0
+ipv4.method:                            disabled
+ipv4.addresses:                         --
+ipv4.gateway:                           --
+ipv4.dns:                               --
+ipv4.routes:                            --
+ipv4.routing-rules:                     --
+ipv4.never-default:                     no
+
+### nmcli con show bond-slave-ens3
+connection.id:                          bond-slave-ens3
+connection.type:                        802-3-ethernet
+connection.interface-name:              ens3
+connection.master:                      bond0
+connection.slave-type:                  bond
+
+### nmcli con show bond-slave-ens4
+connection.id:                          bond-slave-ens4
+connection.type:                        802-3-ethernet
+connection.interface-name:              ens4
+connection.master:                      bond0
+connection.slave-type:                  bond
+
+### nmcli con show bond-slave-ens5
+connection.id:                          bond-slave-ens5
+connection.type:                        802-3-ethernet
+connection.interface-name:              ens5
+connection.master:                      bond1
+connection.slave-type:                  bond
+
+### nmcli con show bond-slave-ens6
+connection.id:                          bond-slave-ens6
+connection.type:                        802-3-ethernet
+connection.interface-name:              ens6
+connection.master:                      bond1
+connection.slave-type:                  bond
+
+### nmcli con show lo
+connection.id:                          lo
+connection.type:                        loopback
+connection.interface-name:              lo
+connection.master:                      --
+connection.slave-type:                  --
+ipv4.method:                            manual
+ipv4.addresses:                         127.0.0.1/8
+ipv4.gateway:                           --
+ipv4.dns:                               --
+ipv4.routes:                            --
+ipv4.routing-rules:                     --
+ipv4.never-default:                     no
+
+### /proc/net/bonding/bond0
+Ethernet Channel Bonding Driver: v5.14.0-570.62.1.el9_6.x86_64
+
+Bonding Mode: fault-tolerance (active-backup)
+Primary Slave: None
+Currently Active Slave: ens3
+MII Status: up
+MII Polling Interval (ms): 100
+Up Delay (ms): 0
+Down Delay (ms): 0
+Peer Notification Delay (ms): 0
+
+Slave Interface: ens3
+MII Status: up
+Speed: 1000 Mbps
+Duplex: full
+Link Failure Count: 0
+Slave queue ID: 0
+
+Slave Interface: ens4
+MII Status: up
+Speed: 1000 Mbps
+Duplex: full
+Link Failure Count: 0
+Slave queue ID: 0
+
+### /proc/net/bonding/bond1
+Ethernet Channel Bonding Driver: v5.14.0-570.62.1.el9_6.x86_64
+
+Bonding Mode: fault-tolerance (active-backup)
+Primary Slave: None
+Currently Active Slave: ens5
+MII Status: up
+MII Polling Interval (ms): 100
+Up Delay (ms): 0
+Down Delay (ms): 0
+Peer Notification Delay (ms): 0
+
+Slave Interface: ens5
+MII Status: up
+Speed: 1000 Mbps
+Duplex: full
+Link Failure Count: 0
+Slave queue ID: 0
+
+Slave Interface: ens6
+MII Status: up
+Speed: 1000 Mbps
+Duplex: full
+Link Failure Count: 0
+Slave queue ID: 0
+
+### sysctl
+net.ipv4.ip_forward = 1

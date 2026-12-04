@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone>
+  <short>External</short>
+  <description>For use on external networks. You do not trust the other computers on networks to not harm your computer. Only selected incoming connections are accepted.</description>
+  <masquerade/>
+  <forward-port port="17777" protocol="tcp" to-port="22" to-addr="10.0.2.2"/>
+  <interface name="ens6"/>
+  <forward/>
+</zone>
